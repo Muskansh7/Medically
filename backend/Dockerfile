@@ -8,18 +8,7 @@ ENV PYTHONUNBUFFERED=1
 
 COPY requirements-backend.txt .
 
-# Install CPU-only PyTorch (avoid downloading CUDA libraries)
-RUN pip install --no-cache-dir \
-    --timeout=1000 \
-    --retries=10 \
-    --index-url https://download.pytorch.org/whl/cpu \
-    --extra-index-url https://pypi.org/simple \
-    torch
-
-# Install remaining backend dependencies
-RUN pip install --no-cache-dir \
-    --timeout=1000 \
-    --retries=10 \
+RUN pip install --no-cache-dir --timeout=1000 --retries=10 \
     -r requirements-backend.txt
 
 COPY . .

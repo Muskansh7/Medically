@@ -12,16 +12,11 @@ langchain
 langchain-core
 langchain-community
 langchain-openai
-langchain-huggingface
 langgraph
 
 faiss-cpu
-sentence-transformers
-torch
-transformers
 
 google-genai
-groq
 Pillow
 pypdf
 PyMuPDF

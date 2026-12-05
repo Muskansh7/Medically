@@ -8,8 +8,7 @@ ENV PYTHONUNBUFFERED=1
 
 COPY requirements-backend.txt .
 
-RUN pip install --no-cache-dir --timeout=1000 --retries=10 \
-    -r requirements-backend.txt
+RUN pip install --no-cache-dir --timeout=1000 --retries=10 -r requirements-backend.txt
 
 COPY . .
 

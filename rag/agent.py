@@ -1,48 +1,35 @@
+
 from pathlib import Path
 
 from dotenv import load_dotenv
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_community.vectorstores import FAISS
-from langchain_openai import ChatOpenAI
 from langchain_core.prompts import PromptTemplate
-
 
 load_dotenv()
 
+ROOT = Path(__file__).resolve().parents[1]
+VECTORSTORE_PATH = ROOT / "vectorstore" / "db_faiss_openai"
 
-VECTORSTORE_PATH = Path("vectorstore/db_faiss")
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-OPENAI_MODEL = "gpt-4o-mini"
-
-
-# Load embedding model
-embeddings = HuggingFaceEmbeddings(
-    model_name=EMBEDDING_MODEL
+embeddings = OpenAIEmbeddings(
+    model="text-embedding-3-small"
 )
 
-
-# Load existing FAISS vector store
 vectorstore = FAISS.load_local(
     str(VECTORSTORE_PATH),
     embeddings,
     allow_dangerous_deserialization=True
 )
 
-
-# Create retriever
 retriever = vectorstore.as_retriever(
     search_kwargs={"k": 3}
 )
 
-
-# LLM
 llm = ChatOpenAI(
-    model=OPENAI_MODEL,
+    model="gpt-4o-mini",
     temperature=0
 )
 
-
-# RAG prompt
 prompt = PromptTemplate.from_template(
     """
 You are MediBot, a medical information assistant.
@@ -67,32 +54,28 @@ Answer:
 """
 )
 
-
 document_chain = prompt | llm
 
 
 def run_rag_agent(query: str) -> dict:
-    """
-    Retrieve relevant medical documents and generate
-    an answer grounded in those documents.
-    """
-
     if not query or not query.strip():
         return {
             "answer": "Please enter a medical question.",
             "source_documents": [],
         }
 
-    # Retrieve relevant documents
     documents = retriever.invoke(query)
 
-    # Combine retrieved documents into context
+    if not documents:
+        return {
+            "answer": "I could not find relevant information in the available medical documents.",
+            "source_documents": [],
+        }
+
     context = "\n\n".join(
-        document.page_content
-        for document in documents
+        document.page_content for document in documents
     )
 
-    # Generate answer
     response = document_chain.invoke({
         "context": context,
         "question": query,

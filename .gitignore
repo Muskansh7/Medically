@@ -1,0 +1,21 @@
+venv/
+venv311/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+node_modules/
+frontend/node_modules/
+.cache/
+huggingface/
+.gitignore_backup/
+uploaded_images/
+
+# Generated and large files
+data/*.pdf
+page_images/*.png
+frontend/dist/
+medically-audit.zip
